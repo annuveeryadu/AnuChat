@@ -1,0 +1,673 @@
+<!DOCTYPE html>
+<html lang="hi-Latn" data-theme="light">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>AnuChat</title>
+<meta name="description" content="AnuChat ek simple chat app hai: live chat, message requests, dark mode aur net ke bina bhi purani chats padhna. Sirf 18+ ke liye, Android par.">
+<meta property="og:title" content="AnuChat: dosto se simple aur tez chat">
+<meta property="og:description" content="Live chat, message requests, dark mode aur offline reading. Android par.">
+<meta property="og:type" content="website">
+<meta name="theme-color" content="#1f6aa5">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%231f6aa5'/%3E%3Cpath d='M12 14h40a6 6 0 0 1 6 6v20a6 6 0 0 1-6 6H30l-12 10V46h-6a6 6 0 0 1-6-6V20a6 6 0 0 1 6-6z' fill='white'/%3E%3Ctext x='32' y='38' font-size='24' font-weight='700' text-anchor='middle' fill='%231f6aa5' font-family='Arial'%3EA%3C/text%3E%3C/svg%3E">
+<style>
+:root{--bg:#f4f6f8;--card:#ffffff;--text:#1a1d21;--muted:#5a6b7a;--line:#e3e8ed;--brand:#1f6aa5;--brand-soft:#e6f0f8;--accent:#25a25a;--danger:#d64545;--shadow:0 10px 30px rgba(20,50,80,.12)}
+[data-theme="dark"]{--bg:#0f1820;--card:#16232e;--text:#e8f0f6;--muted:#9db0c1;--line:#27394a;--brand:#5aa2dc;--brand-soft:#1b2f40;--shadow:0 10px 30px rgba(0,0,0,.5)}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth;scroll-padding-top:72px}
+body{margin:0;background:var(--bg);color:var(--text);font:16px/1.6 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;transition:background .3s,color .3s}
+a{color:var(--brand)}
+img,svg{max-width:100%}
+.wrap{max-width:1080px;margin:0 auto;padding:0 18px}
+section{padding:56px 0}
+h1,h2,h3{line-height:1.2;margin:0 0 12px}
+h2{font-size:clamp(24px,4vw,34px)}
+.lead{color:var(--muted);font-size:18px;max-width:640px}
+.center{text-align:center}.center .lead{margin-inline:auto}
+
+/* header */
+header.top{position:sticky;top:0;z-index:50;background:color-mix(in srgb,var(--bg) 88%,transparent);backdrop-filter:blur(10px);border-bottom:1px solid var(--line)}
+.bar{display:flex;align-items:center;gap:14px;height:60px}
+.logo{display:flex;align-items:center;gap:9px;font-weight:800;font-size:20px;color:var(--text);text-decoration:none}
+.logo i{display:grid;place-items:center;width:34px;height:34px;border-radius:10px;background:#1f6aa5;color:#fff;font-style:normal}
+nav.links{margin-left:auto;display:flex;gap:4px;align-items:center}
+nav.links a{padding:8px 11px;border-radius:9px;color:var(--text);text-decoration:none;font-size:15px}
+nav.links a:hover{background:var(--brand-soft)}
+.iconbtn{border:1px solid var(--line);background:var(--card);color:var(--text);border-radius:10px;width:40px;height:40px;font-size:18px;cursor:pointer}
+@media(max-width:760px){nav.links a:not(.keep){display:none}}
+
+/* buttons */
+.btn{display:inline-flex;align-items:center;gap:8px;border:0;border-radius:12px;padding:13px 20px;font-size:16px;font-weight:700;text-decoration:none;cursor:pointer;transition:transform .15s,box-shadow .15s}
+.btn:hover{transform:translateY(-2px);box-shadow:var(--shadow)}
+.btn.primary{background:#fff;color:#1f6aa5}
+.btn.solid{background:var(--brand);color:#fff}
+.btn.ghost{background:rgba(255,255,255,.14);color:#fff;border:1px solid rgba(255,255,255,.4)}
+.btn.soon{opacity:.85;cursor:default}
+.btn.small{padding:9px 14px;font-size:14px;border-radius:10px}
+.btn.line{background:var(--card);color:var(--text);border:1px solid var(--line)}
+.btn.ok{background:var(--accent);color:#fff}
+.btn.no{background:var(--card);color:var(--danger);border:1px solid var(--line)}
+
+/* hero */
+.hero{background:linear-gradient(135deg,#1f6aa5,#123f6a);color:#fff;padding:48px 0 64px;overflow:hidden}
+.hero .grid{display:grid;grid-template-columns:1.1fr .9fr;gap:30px;align-items:center}
+.hero h1{font-size:clamp(32px,6vw,54px);margin-bottom:14px}
+.hero p{font-size:19px;color:#d6e8f7;max-width:520px}
+.hero .cta{display:flex;flex-wrap:wrap;gap:12px;margin:24px 0 18px}
+.badges{display:flex;flex-wrap:wrap;gap:8px}
+.badges span{background:rgba(255,255,255,.14);border:1px solid rgba(255,255,255,.28);padding:5px 12px;border-radius:99px;font-size:13px}
+.hero .phonewrap{display:flex;justify-content:center}
+@media(max-width:820px){.hero .grid{grid-template-columns:1fr}.hero .phonewrap{order:2}}
+
+/* phone mock-up (follows the site theme unless forced) */
+.phone{--p-bg:var(--bg);--p-card:var(--card);--p-text:var(--text);--p-muted:var(--muted);--p-line:var(--line);
+ width:290px;height:540px;border-radius:38px;border:9px solid #0c1218;background:var(--p-bg);color:var(--p-text);box-shadow:var(--shadow);display:flex;flex-direction:column;overflow:hidden;position:relative;flex:none}
+.phone.force-dark{--p-bg:#0f1820;--p-card:#16232e;--p-text:#e8f0f6;--p-muted:#9db0c1;--p-line:#27394a}
+.phone.force-light{--p-bg:#f4f6f8;--p-card:#ffffff;--p-text:#1a1d21;--p-muted:#5a6b7a;--p-line:#e3e8ed}
+.p-top{background:#1f6aa5;color:#fff;padding:12px 14px;display:flex;gap:10px;align-items:center}
+.p-top b{display:block;font-size:15px}.p-top small{opacity:.85;font-size:12px}
+.p-ava{width:34px;height:34px;border-radius:50%;background:#123f6a;display:grid;place-items:center;font-weight:700}
+.p-body{flex:1;padding:12px;display:flex;flex-direction:column;gap:8px;overflow-y:auto;scrollbar-width:none}
+.p-body::-webkit-scrollbar{display:none}
+.p-input{display:flex;align-items:center;gap:8px;padding:8px 10px;background:var(--p-card);border-top:1px solid var(--p-line);color:var(--p-muted);font-size:14px}
+.p-input span{flex:1;border:1px solid var(--p-line);border-radius:18px;padding:7px 12px}
+.p-input i{font-style:normal;color:#fff;background:#1f6aa5;border-radius:50%;width:30px;height:30px;display:grid;place-items:center;font-size:13px}
+.day{align-self:center;background:var(--p-line);color:var(--p-muted);font-size:11px;padding:2px 10px;border-radius:9px}
+.b{max-width:80%;padding:8px 12px;border-radius:14px;font-size:14px;line-height:1.4;animation:pop .25s ease both;word-wrap:break-word}
+.b.me{align-self:flex-end;background:#1f6aa5;color:#fff;border-bottom-right-radius:4px}
+.b.them{align-self:flex-start;background:var(--p-card);color:var(--p-text);border-bottom-left-radius:4px;box-shadow:0 1px 2px rgba(0,0,0,.08)}
+.b.gone{font-style:italic;opacity:.75}
+.b small{display:block;opacity:.7;font-size:10px;text-align:right;margin-top:2px}
+@keyframes pop{from{opacity:0;transform:translateY(6px) scale(.97)}to{opacity:1;transform:none}}
+.rhythm{display:flex;align-items:center;gap:3px;height:26px;transition:width .25s;overflow:hidden}
+.rhythm span{display:block;width:3px;height:22px;border-radius:2px;background:#1f6aa5;animation:rb var(--dur,.8s) ease-in-out infinite alternate;animation-delay:calc(var(--i) * -.09s)}
+.phone.force-dark .rhythm span,[data-theme="dark"] .phone:not(.force-light) .rhythm span{background:#5aa2dc}
+@keyframes rb{from{transform:scaleY(calc(.25 * var(--amp,1)))}to{transform:scaleY(var(--amp,1))}}
+.p-row{display:flex;align-items:center;gap:10px;padding:10px 12px;background:var(--p-card);border-bottom:1px solid var(--p-line);font-size:14px;cursor:pointer}
+.p-row .p-ava{width:36px;height:36px;font-size:14px;color:#fff;background:#1f6aa5}
+.p-row b{display:block}.p-row small{color:var(--p-muted)}
+.p-row .dot{margin-left:auto;background:var(--accent);color:#fff;border-radius:50%;width:22px;height:22px;display:grid;place-items:center;font-size:12px;font-weight:700}
+.p-req{background:var(--p-card);border-radius:14px;padding:14px;margin:6px 0;text-align:center;box-shadow:0 1px 3px rgba(0,0,0,.1)}
+.p-req .p-ava{margin:0 auto 8px;width:52px;height:52px;font-size:20px;color:#fff;background:#1f6aa5}
+.p-req .row{display:flex;gap:8px;justify-content:center;margin-top:12px}
+.p-note{align-self:center;text-align:center;color:var(--p-muted);font-size:12px;background:var(--p-line);padding:5px 12px;border-radius:12px}
+.menu{position:absolute;right:14px;background:var(--p-card);border:1px solid var(--p-line);border-radius:12px;box-shadow:var(--shadow);overflow:hidden;z-index:5;min-width:170px}
+.menu button{display:block;width:100%;text-align:left;border:0;background:none;color:var(--p-text);padding:11px 14px;font-size:14px;cursor:pointer}
+.menu button:hover{background:var(--p-line)}
+.hint{color:var(--p-muted);font-size:12px;text-align:center;padding:4px}
+
+/* cards, features */
+.cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:16px;margin-top:26px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:20px;transition:transform .2s,box-shadow .2s}
+.card:hover{transform:translateY(-4px);box-shadow:var(--shadow)}
+.card .ic{display:grid;place-items:center;width:46px;height:46px;border-radius:13px;background:var(--brand-soft);font-size:23px;margin-bottom:10px}
+.card h3{font-size:18px}.card p{margin:0;color:var(--muted);font-size:15px}
+.chips{display:flex;flex-wrap:wrap;gap:8px;margin-top:20px}
+.chip{border:1px solid var(--line);background:var(--card);color:var(--text);border-radius:99px;padding:8px 16px;font-size:14px;cursor:pointer}
+.chip[aria-pressed="true"]{background:var(--brand);border-color:var(--brand);color:#fff}
+.card.hide{display:none}
+
+/* try it */
+.tabs{display:flex;flex-wrap:wrap;gap:8px;margin:22px 0 18px}
+.tab{border:1px solid var(--line);background:var(--card);color:var(--text);border-radius:12px;padding:10px 16px;font-size:15px;cursor:pointer;font-weight:600}
+.tab[aria-selected="true"]{background:var(--brand);border-color:var(--brand);color:#fff}
+.panel{display:none;grid-template-columns:1fr auto;gap:34px;align-items:center;background:var(--card);border:1px solid var(--line);border-radius:20px;padding:26px}
+.panel.on{display:grid}
+.panel .explain h3{font-size:22px}.panel .explain p{color:var(--muted)}
+.duo{display:flex;gap:18px;flex-wrap:wrap;justify-content:center}
+.duo .cap{text-align:center;color:var(--muted);font-size:13px;margin-top:8px}
+.field{width:100%;border:1px solid var(--line);background:var(--bg);color:var(--text);border-radius:12px;padding:12px 14px;font-size:16px;margin-top:8px}
+.switch{display:inline-flex;align-items:center;gap:10px;margin-top:12px;cursor:pointer;font-weight:600}
+.switch input{position:absolute;opacity:0}
+.switch .track{width:48px;height:27px;border-radius:99px;background:var(--line);position:relative;transition:background .2s}
+.switch .track::after{content:"";position:absolute;top:3px;left:3px;width:21px;height:21px;border-radius:50%;background:#fff;transition:transform .2s}
+.switch input:checked + .track{background:var(--brand)}
+.switch input:checked + .track::after{transform:translateX(21px)}
+.switch input:focus-visible + .track{outline:3px solid var(--brand);outline-offset:2px}
+@media(max-width:860px){.panel.on{grid-template-columns:1fr;justify-items:center}.panel .explain{justify-self:stretch}}
+
+/* steps */
+.progress{height:10px;background:var(--line);border-radius:99px;overflow:hidden;margin:18px 0}
+.progress i{display:block;height:100%;width:0;background:linear-gradient(90deg,var(--brand),var(--accent));transition:width .35s}
+.steps{display:grid;gap:10px}
+.step{display:flex;gap:14px;align-items:flex-start;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:14px 16px;cursor:pointer;transition:border-color .2s}
+.step:hover{border-color:var(--brand)}
+.step input{margin-top:5px;width:20px;height:20px;accent-color:var(--accent);flex:none}
+.step b{display:block}.step span{color:var(--muted);font-size:15px}
+.step.done{opacity:.75}.step.done b{text-decoration:line-through}
+.celebrate{display:none;margin-top:14px;padding:14px;border-radius:14px;background:var(--brand-soft);text-align:center;font-weight:700}
+.celebrate.on{display:block;animation:pop .35s ease both}
+
+/* faq */
+.search{display:flex;gap:10px;margin:20px 0 14px}
+.search .field{margin:0}
+details.qa{background:var(--card);border:1px solid var(--line);border-radius:14px;margin:10px 0;padding:0 18px}
+details.qa summary{cursor:pointer;padding:15px 0;font-weight:700;list-style:none;display:flex;justify-content:space-between;gap:10px}
+details.qa summary::-webkit-details-marker{display:none}
+details.qa summary::after{content:"+";font-size:22px;line-height:1;color:var(--brand);transition:transform .2s}
+details.qa[open] summary::after{transform:rotate(45deg)}
+details.qa p{margin:0 0 15px;color:var(--muted)}
+.empty{display:none;text-align:center;color:var(--muted);padding:20px}
+
+/* cta + footer */
+.band{background:linear-gradient(135deg,#1f6aa5,#123f6a);color:#fff;border-radius:22px;padding:38px 24px;text-align:center}
+.band p{color:#d6e8f7;max-width:520px;margin:0 auto 20px}
+footer.foot{border-top:1px solid var(--line);padding:30px 0 50px;color:var(--muted);font-size:14px;text-align:center}
+footer.foot nav{display:flex;flex-wrap:wrap;gap:6px 18px;justify-content:center;margin-bottom:10px}
+
+/* reveal on scroll */
+.reveal{opacity:0;transform:translateY(18px);transition:opacity .6s,transform .6s}
+.reveal.in{opacity:1;transform:none}
+@media(prefers-reduced-motion:reduce){
+ html{scroll-behavior:auto}.reveal{opacity:1;transform:none;transition:none}
+ .b,.celebrate.on{animation:none}.rhythm span{animation-duration:2.4s}
+}
+:focus-visible{outline:3px solid var(--brand);outline-offset:2px}
+</style>
+<noscript><style>.reveal{opacity:1;transform:none}.panel{display:grid}</style></noscript>
+</head>
+<body>
+
+<header class="top">
+ <div class="wrap bar">
+  <a class="logo" href="#top"><i>A</i> AnuChat</a>
+  <nav class="links" aria-label="Menu">
+   <a href="#features">Khaasiyatein</a>
+   <a href="#try">Khud aazmao</a>
+   <a href="#start">Shuru kaise karein</a>
+   <a href="#faq">Sawal-jawab</a>
+   <a href="#safety" class="keep">Suraksha</a>
+  </nav>
+  <button class="iconbtn" id="themeBtn" type="button" aria-label="Dark mode badlo">🌙</button>
+ </div>
+</header>
+
+<main id="top">
+
+<!-- ============================== hero -->
+<div class="hero">
+ <div class="wrap grid">
+  <div>
+   <h1>Dosto se baat karo, bina jhanjhat ke.</h1>
+   <p>AnuChat ek simple aur tez chat app hai: live chat, message requests, dark mode, aur net ke bina bhi purani chats padhna.</p>
+   <div class="cta">
+    <a class="btn primary" data-play href="#start">▶ Download From PlayStore</a>
+    <a class="btn ghost" href="#try">Demo aazmao</a>
+   </div>
+   <div class="badges"><span>Android</span><span>Sirf 18+ ke liye</span><span>India ke mobile numbers</span></div>
+  </div>
+  <div class="phonewrap">
+   <div class="phone" aria-label="AnuChat ka chalta hua demo" role="img">
+    <div class="p-top"><div class="p-ava">D</div><div><b>@dost_1</b><small id="heroStatus">online</small></div></div>
+    <div class="p-body" id="heroBody"></div>
+    <div class="p-input"><span>Message likho...</span><i>➤</i></div>
+   </div>
+  </div>
+ </div>
+</div>
+
+<!-- ============================== features -->
+<section id="features">
+ <div class="wrap">
+  <div class="center reveal">
+   <h2>Jo cheezein aapko milengi</h2>
+   <p class="lead">Roz ki baat-cheet ke liye jo zaroori hai, wo sab. Neeche chip dabakar apni pasand ki cheezein chhaanto.</p>
+  </div>
+  <div class="chips reveal" id="chips" role="group" aria-label="Khaasiyat ka filter" style="justify-content:center">
+   <button class="chip" type="button" data-f="all" aria-pressed="true">Sab</button>
+   <button class="chip" type="button" data-f="chat" aria-pressed="false">Baat-cheet</button>
+   <button class="chip" type="button" data-f="safe" aria-pressed="false">Suraksha</button>
+   <button class="chip" type="button" data-f="ease" aria-pressed="false">Suvidha</button>
+  </div>
+  <div class="cards" id="cards">
+   <div class="card reveal" data-c="chat"><div class="ic">💬</div><h3>Live chat</h3><p>Message turant pahunchta hai. Dikhta hai dost online hai ya nahi, aur wo likh raha hai ya nahi.</p></div>
+   <div class="card reveal" data-c="chat"><div class="ic">🎶</div><h3>Rhythm bubble</h3><p>Dost likhta hai to ek bubble dikhta hai jo uske akshar badhne par badhta hai aur tez likhne par tez naachta hai.</p></div>
+   <div class="card reveal" data-c="chat"><div class="ic">👥</div><h3>Contacts window</h3><p>Phone ke contacts me se jo log AnuChat par hain, wo usi naam se dikhte hain jo aapne save kiya hai. (Permission aapki marzi se.)</p></div>
+   <div class="card reveal" data-c="chat"><div class="ic">🔎</div><h3>@username ya number</h3><p>Dost ko uske mobile number ya @username se dhundho aur jodo.</p></div>
+   <div class="card reveal" data-c="safe"><div class="ic">✉️</div><h3>Message requests</h3><p>Anjaan log seedha message nahi kar sakte. Pehle request aati hai, aap accept ya decline karte ho.</p></div>
+   <div class="card reveal" data-c="safe"><div class="ic">🚫</div><h3>Block aur report</h3><p>Koi pareshan kare to ek tap me block ya report karo.</p></div>
+   <div class="card reveal" data-c="ease"><div class="ic">🗑️</div><h3>Message delete</h3><p>Message sirf apne liye ya sabke liye delete karo. Poori chat bhi saaf kar sakte ho.</p></div>
+   <div class="card reveal" data-c="ease"><div class="ic">🌙</div><h3>Dark mode</h3><p>Aankhon ko araam do. Phone ke hisaab se chalao ya khud chuno.</p></div>
+   <div class="card reveal" data-c="ease"><div class="ic">📴</div><h3>Net ke bina padho</h3><p>Net band ho tab bhi app khulti hai aur purani chats padh sakte ho. (Bhejne ke liye net chahiye.)</p></div>
+   <div class="card reveal" data-c="ease"><div class="ic">🔔</div><h3>Notifications</h3><p>Naye message ya request ki khabar turant, bina message ka text dikhaye.</p></div>
+   <div class="card reveal" data-c="ease"><div class="ic">🙍</div><h3>Apna profile</h3><p>Naam aur mobile number kabhi bhi badlo. @username hamesha wahi rehta hai.</p></div>
+   <div class="card reveal" data-c="safe"><div class="ic">🧹</div><h3>Account delete</h3><p>Apna account jab chaho app ke andar se hata do.</p></div>
+  </div>
+ </div>
+</section>
+
+<!-- ============================== try it -->
+<section id="try" style="background:var(--brand-soft)">
+ <div class="wrap">
+  <div class="center reveal">
+   <h2>Khud aazmao</h2>
+   <p class="lead">Neeche asli app jaise chhote demo hain. Dabao, likho, aur dekho kaise chalta hai.</p>
+  </div>
+  <div class="tabs reveal" role="tablist" aria-label="Demo chuno" style="justify-content:center">
+   <button class="tab" role="tab" type="button" data-t="typing" aria-selected="true">✍️ Typing bubble</button>
+   <button class="tab" role="tab" type="button" data-t="request" aria-selected="false">✉️ Message request</button>
+   <button class="tab" role="tab" type="button" data-t="delete" aria-selected="false">🗑️ Message delete</button>
+   <button class="tab" role="tab" type="button" data-t="dark" aria-selected="false">🌙 Dark mode</button>
+  </div>
+
+  <!-- typing -->
+  <div class="panel on reveal" data-p="typing" role="tabpanel">
+   <div class="explain">
+    <h3>Aap likho, dost ka phone dekho</h3>
+    <p>Neeche likhna shuru karo. Dost ke phone me ek bubble dikhega jo aapke akshar badhne par badhta hai, aur tez likhne par tez naachta hai. Wo kabhi nahi dekhta ki aap kya likh rahe ho, bas ye ki aap likh rahe ho.</p>
+    <form id="typeForm" autocomplete="off">
+     <input class="field" id="typeInput" type="text" maxlength="120" placeholder="Yahan kuch bhi likho..." aria-label="Message likho">
+     <div style="margin-top:10px"><button class="btn solid small" type="submit">Bhejo ➤</button></div>
+    </form>
+   </div>
+   <div class="duo">
+    <div><div class="phone" style="height:430px;width:250px"><div class="p-top"><div class="p-ava">A</div><div><b>Aap</b><small>dost se chat</small></div></div><div class="p-body" id="meBody"></div><div class="p-input"><span id="mirror">Message likho...</span><i>➤</i></div></div><div class="cap">Aapka phone</div></div>
+    <div><div class="phone" style="height:430px;width:250px"><div class="p-top"><div class="p-ava">A</div><div><b>@aap</b><small id="friendStatus">online</small></div></div><div class="p-body" id="friendBody"></div><div class="p-input"><span>Message likho...</span><i>➤</i></div></div><div class="cap">Dost ka phone</div></div>
+   </div>
+  </div>
+
+  <!-- request -->
+  <div class="panel reveal" data-p="request" role="tabpanel">
+   <div class="explain">
+    <h3>Anjaan ka message seedha nahi aata</h3>
+    <p>Koi aise insaan se baat karna chahe jise aap nahi jaante, to pehle aapke paas ek <b>request</b> aati hai. Aap uska naam aur @username dekhkar accept ya decline karte ho. Jin logon ke paas aapka number hai aur aapke paas unka, unhe request ki zaroorat nahi padti.</p>
+    <button class="btn line small" type="button" id="reqReset">↺ Dobara chalao</button>
+   </div>
+   <div><div class="phone" id="reqPhone" style="height:430px;width:250px"></div></div>
+  </div>
+
+  <!-- delete -->
+  <div class="panel reveal" data-p="delete" role="tabpanel">
+   <div class="explain">
+    <h3>Galat chat me chala gaya? Hata do</h3>
+    <p>Apne bheje hue message par dabao. <b>Mere liye</b> sirf aapse hataata hai, <b>Sabke liye</b> dono taraf se hata deta hai aur wahan "Ye message delete kiya gaya" dikhta hai.</p>
+    <button class="btn line small" type="button" id="delReset">↺ Dobara chalao</button>
+   </div>
+   <div><div class="phone" id="delPhone" style="height:430px;width:250px"><div class="p-top"><div class="p-ava">D</div><div><b>@dost_1</b><small>online</small></div></div><div class="p-body" id="delBody"></div><div class="hint">Apne message par dabao</div></div></div>
+  </div>
+
+  <!-- dark -->
+  <div class="panel reveal" data-p="dark" role="tabpanel">
+   <div class="explain">
+    <h3>Raat ko aankhon ka dhyan</h3>
+    <p>App ke Menu me <b>Theme</b> se Light, Dark ya "Phone ke hisaab se" chuno. Yahan switch dabakar dekho.</p>
+    <label class="switch"><input type="checkbox" id="darkSwitch"><span class="track"></span><span>Dark mode</span></label>
+    <p style="margin-top:16px"><button class="btn line small" type="button" id="siteDark">Poori website bhi dark karo</button></p>
+   </div>
+   <div><div class="phone force-light" id="darkPhone" style="height:430px;width:250px">
+    <div class="p-top"><div class="p-ava">D</div><div><b>@dost_1</b><small>online</small></div></div>
+    <div class="p-body"><span class="day">Aaj</span><div class="b them">Kya haal hai?</div><div class="b me">Badhiya! Tum batao 😊</div><div class="b them">Bas, ab chat dark me karte hain 🌙</div></div>
+    <div class="p-input"><span>Message likho...</span><i>➤</i></div>
+   </div></div>
+  </div>
+ </div>
+</section>
+
+<!-- ============================== safety -->
+<section id="safety">
+ <div class="wrap">
+  <div class="center reveal">
+   <h2>Aap control me ho</h2>
+   <p class="lead">Kaun aapse baat kare, ye aap tay karte ho.</p>
+  </div>
+  <div class="cards">
+   <div class="card reveal"><div class="ic">✉️</div><h3>Pehle request</h3><p>Anjaan log pehle request bhejte hain. Aap accept karoge tabhi baat shuru hogi.</p></div>
+   <div class="card reveal"><div class="ic">🚫</div><h3>Block aur report</h3><p>Kisi bhi chat ke Menu se block ya report karo. Report hum dekhte hain.</p></div>
+   <div class="card reveal"><div class="ic">🔞</div><h3>Sirf 18+ ke liye</h3><p>AnuChat sirf 18 saal ya usse zyada umr ke logon ke liye hai.</p></div>
+    </div>
+</section>
+
+<!-- ============================== start -->
+<section id="start" style="background:var(--brand-soft)">
+ <div class="wrap" style="max-width:760px">
+  <div class="center reveal">
+   <h2>Shuru kaise karein</h2>
+   <p class="lead">5 chhote kadam. Har kadam poora hone par tick karte jao.</p>
+  </div>
+  <div class="progress reveal" aria-hidden="true"><i id="prog"></i></div>
+  <div class="steps reveal" id="steps">
+   <label class="step"><input type="checkbox"><div><b>1. App lo</b><span>Google Play Store kholo aur "AnuChat" dhundho ya upar ka button dabao.</span></div></label>
+   <label class="step"><input type="checkbox"><div><b>2. Account banao</b><span>Naam, @username (sirf English letters, numbers aur _), janm tithi aur 10 digit ka mobile number. Username baad me badla nahi ja sakta.</span></div></label>
+   <label class="step"><input type="checkbox"><div><b>3. Dost jodo</b><span>Contacts tab me "Naya contact jodo" dabao aur number ya @username daalo. Chaho to phone ke contacts bhi jodo.</span></div></label>
+   <label class="step"><input type="checkbox"><div><b>4. Notifications chalu karo</b><span>Jab app puchhe to "Allow" dabao, taaki naye message ki khabar mile.</span></div></label>
+   <label class="step"><input type="checkbox"><div><b>5. Pehla message bhejo</b><span>Dost ko "Hello" likho. Agar wo aapka contact nahi hai to pehle request jayegi.</span></div></label>
+  </div>
+  <div class="celebrate" id="celebrate">🎉 Badhai ho! Aap taiyar ho. Chat ka maza lo.</div>
+  <div class="center reveal" style="margin-top:24px"><a class="btn solid" data-play href="#start">▶ Download From PlayStore</a></div>
+ </div>
+</section>
+
+<!-- ============================== faq -->
+<section id="faq">
+ <div class="wrap" style="max-width:820px">
+  <div class="center reveal">
+   <h2>Aksar puchhe jaane wale sawal</h2>
+  </div>
+  <div class="search reveal">
+   <input class="field" id="faqSearch" type="search" placeholder="Sawal dhundho (jaise: password, delete, block)..." aria-label="Sawal dhundho">
+  </div>
+  <div id="faqList" class="reveal">
+   <details class="qa"><summary>AnuChat kya hai?</summary><p>Ek chat app jisse aap apne dosto se baat kar sakte ho: live chat, message requests, dark mode aur net ke bina purani chats padhna.</p></details>
+   <details class="qa"><summary>Kaun use kar sakta hai? Kaun se phone par chalta hai?</summary><p>Sirf 18 saal ya usse zyada umr ke log. Abhi ye Android phone (Android 8.0 ya naya) par aur India ke 10 digit mobile numbers ke saath chalta hai.</p></details>
+   <details class="qa"><summary>Account kaise banau? Username ke kya niyam hain?</summary><p>App me "Create an account" dabao. Username me sirf English letters, numbers aur underscore (_) ho sakte hain, 3 se 30 akshar, aur wo baad me badla nahi ja sakta. Naam aur mobile number baad me Menu → Profile me badal sakte ho.</p></details>
+   <details class="qa"><summary>Dost ko kaise jodu?</summary><p>Contacts tab → "Naya contact jodo" me uska mobile number ya @username daalo. Number daalne par phone ke contacts me save karne ka option bhi aata hai.</p></details>
+   <details class="qa"><summary>Message request kya hota hai?</summary><p>Agar aap kisi aise insaan ko likhna chahte ho jisne aapko apne contacts me save nahi kiya, aur dono ke paas ek doosre ka number bhi nahi hai, to pehle usko request jati hai. Wo accept kare tabhi aap message bhej sakte ho.</p></details>
+   <details class="qa"><summary>Kya phone ke contacts ki permission dena zaroori hai?</summary><p>Nahi, ye aapki marzi hai. Ye sirf ye dhundhne ke liye hai ki aapke kaun se dost AnuChat par hain. Bina permission ke bhi app poori chalti hai, bas aap dost ko number ya @username se khud jodoge.</p></details>
+   <details class="qa"><summary>Password ya username bhul gaya, ab kya karu?</summary><p>Login screen par likhe email address <a href="mailto:anuragveeryadu@gmail.com?subject=AnuChat%20login%20help">anuragveeryadu@gmail.com</a> par email karo. Hum aapki pehchan jaanchkar madad karenge.</p></details>
+   <details class="qa"><summary>Kisi ko block ya report kaise karu?</summary><p>Us insaan ki chat kholo, upar <b>Menu</b> dabao, aur "Block karo" ya "Report karo" chuno. Report me wajah chuni jati hai aur hum use dekhte hain.</p></details>
+   <details class="qa"><summary>Message delete kaise karu?</summary><p>Apne message par dabao aur "Mere liye" ya "Sabke liye" chuno. Poori chat saaf karne ke liye chat ke Menu me "Chat saaf" hai.</p></details>
+   <details class="qa"><summary>Net band ho to kya hota hai?</summary><p>App khulti hai aur jo chats aap pehle dekh chuke ho wo padh sakte ho. Naya message bhejne aur pane ke liye net chahiye.</p></details>
+   <details class="qa"><summary>Notification nahi aa rahe</summary><p>Phone ki settings me AnuChat ke notifications chalu hone chahiye. Kuch phones me battery saver ya "auto-start" band hone se bhi notification rukte hain, us app ko battery restrictions se bahar rakho.</p></details>
+   <details class="qa"><summary>Account kaise delete karu?</summary><p>App me Menu → "Account delete karo". Agar login nahi ho paa raha, to is page ke tareeke dekho: <a href="delete-account.html">Delete your account</a>.</p></details>
+   <details class="qa"><summary>Meri chats ke baare me kya jaanna chahiye?</summary><p>Chats internet par jaate waqt encrypted hoti hain.</p></details>
+   <details class="qa"><summary>Koi dikkat ya shikayat ho to?</summary><p>Email karo: <a href="mailto:anuragveeryadu@gmail.com">anuragveeryadu@gmail.com</a>. Hum jaldi jawab dene ki koshish karte hain.</p></details>
+  </div>
+  <div class="empty" id="faqEmpty">Koi sawal nahi mila. Doosra shabd try karo ya hamein email karo.</div>
+ </div>
+</section>
+
+<!-- ============================== cta -->
+<section style="padding-top:10px">
+ <div class="wrap">
+  <div class="band reveal">
+   <h2>Aaj hi apne dosto ko jodo</h2>
+   <p>AnuChat par dost ko ek message bhejo aur dekho kaisa lagta hai.</p>
+   <a class="btn primary" data-play href="#start">▶ Download From PlayStore</a>
+  </div>
+ </div>
+</section>
+
+</main>
+
+<footer class="foot">
+ <div class="wrap">
+  <nav aria-label="Zaroori links">
+   <a href="privacy.html">Privacy Policy</a>
+   <a href="terms.html">Terms of Use</a>
+   <a href="child-safety.html">Child Safety</a>
+   <a href="delete-account.html">Account delete karo</a>
+   <a href="mailto:anuragveeryadu@gmail.com">Contact</a>
+  </nav>
+  <div>&copy; 2026 Anurag Yadu. All rights reserved. AnuChat ek independent developer ne banaya hai.</div>
+ </div>
+</footer>
+
+<script>
+"use strict";
+/* ------------------------------------------------------------------
+   Jab app Play Store par live ho jaye, neeche ki line me false ko true kar do.
+------------------------------------------------------------------ */
+var APP_IS_LIVE = true;
+var PLAY_URL = "https://play.google.com/store/apps/details?id=com.anuchat.app";
+
+var $ = function (s, r) { return (r || document).querySelector(s); };
+var $$ = function (s, r) { return Array.prototype.slice.call((r || document).querySelectorAll(s)); };
+var sleep = function (ms) { return new Promise(function (res) { setTimeout(res, ms); }); };
+function store(k, v) { try { if (v === undefined) return localStorage.getItem(k); localStorage.setItem(k, v); } catch (e) { return null; } }
+
+/* ---------- Play Store buttons ---------- */
+$$("[data-play]").forEach(function (a) {
+  if (APP_IS_LIVE) {
+    a.href = PLAY_URL; a.target = "_blank"; a.rel = "noopener";
+  } else {
+    a.classList.add("soon");
+    a.textContent = "Download From Playstore";
+    a.setAttribute("aria-disabled", "true");
+  }
+});
+
+/* ---------- theme ---------- */
+var root = document.documentElement;
+function applyTheme(t) {
+  root.setAttribute("data-theme", t);
+  var b = $("#themeBtn");
+  b.textContent = t === "dark" ? "☀️" : "🌙";
+  b.setAttribute("aria-label", t === "dark" ? "Light mode chalu karo" : "Dark mode chalu karo");
+  var m = $('meta[name="theme-color"]'); if (m) m.setAttribute("content", t === "dark" ? "#0f1820" : "#1f6aa5");
+}
+var saved = store("theme");
+applyTheme(saved || (window.matchMedia && matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light"));
+$("#themeBtn").addEventListener("click", function () {
+  var next = root.getAttribute("data-theme") === "dark" ? "light" : "dark";
+  applyTheme(next); store("theme", next);
+});
+
+/* ---------- reveal on scroll ---------- */
+if ("IntersectionObserver" in window) {
+  var io = new IntersectionObserver(function (es) {
+    es.forEach(function (e) { if (e.isIntersecting) { e.target.classList.add("in"); io.unobserve(e.target); } });
+  }, { threshold: 0.12 });
+  $$(".reveal").forEach(function (el) { io.observe(el); });
+} else { $$(".reveal").forEach(function (el) { el.classList.add("in"); }); }
+
+/* ---------- chat helpers ---------- */
+function addBubble(body, who, text) {
+  var d = document.createElement("div");
+  d.className = "b " + who; d.textContent = text; body.appendChild(d);
+  body.scrollTop = body.scrollHeight; return d;
+}
+function addDay(body, text) {
+  var d = document.createElement("span"); d.className = "day"; d.textContent = text; body.appendChild(d);
+}
+/* the "rhythm bubble": grows with the number of letters, dances faster when typing is faster */
+function makeRhythm() {
+  var row = document.createElement("div"); row.className = "b them";
+  var box = document.createElement("div"); box.className = "rhythm"; row.appendChild(box);
+  function set(len, speed) {
+    var g = Math.min(len, 60) / 60, e = Math.min(Math.max(speed, 0.6), 6) / 6;
+    var bars = 5 + Math.round(g * 9);
+    if (box.children.length !== bars) {
+      box.innerHTML = "";
+      for (var i = 0; i < bars; i++) { var s = document.createElement("span"); s.style.setProperty("--i", i); box.appendChild(s); }
+    }
+    box.style.setProperty("--dur", (1.05 - 0.75 * e).toFixed(2) + "s");
+    box.style.setProperty("--amp", (0.35 + 0.65 * e).toFixed(2));
+    box.style.width = (46 + 110 * g) + "px";
+  }
+  set(1, 3);
+  return { el: row, set: set };
+}
+
+/* ---------- hero demo (plays by itself, loops) ---------- */
+var heroRun = 0;
+async function heroDemo() {
+  var id = ++heroRun, body = $("#heroBody"), status = $("#heroStatus");
+  body.innerHTML = ""; addDay(body, "Aaj");
+  var script = [
+    ["them", "Aaj shaam ko milte hain?"],
+    ["me", "Haan, 6 baje chalega 👍"],
+    ["them", "Pakka. Wahi purani jagah."],
+    ["me", "Done! Nikalte waqt batana"]
+  ];
+  for (var i = 0; i < script.length; i++) {
+    var who = script[i][0], text = script[i][1];
+    if (id !== heroRun) return;
+    if (who === "them") {
+      status.textContent = "typing...";
+      var r = makeRhythm(); body.appendChild(r.el);
+      for (var n = 1; n <= text.length; n += 2) { if (id !== heroRun) return; r.set(n, 5); body.scrollTop = body.scrollHeight; await sleep(75); }
+      r.el.remove(); status.textContent = "online";
+    } else { await sleep(800); }
+    if (id !== heroRun) return;
+    addBubble(body, who, text); await sleep(900);
+  }
+  await sleep(3500);
+  if (id === heroRun) heroDemo();
+}
+heroDemo();
+
+/* ---------- feature filter ---------- */
+$$("#chips .chip").forEach(function (chip) {
+  chip.addEventListener("click", function () {
+    $$("#chips .chip").forEach(function (c) { c.setAttribute("aria-pressed", c === chip ? "true" : "false"); });
+    var f = chip.getAttribute("data-f");
+    $$("#cards .card").forEach(function (card) {
+      card.classList.toggle("hide", f !== "all" && card.getAttribute("data-c") !== f);
+      card.classList.add("in");
+    });
+  });
+});
+
+/* ---------- demo tabs ---------- */
+$$(".tab").forEach(function (tab) {
+  tab.addEventListener("click", function () {
+    var t = tab.getAttribute("data-t");
+    $$(".tab").forEach(function (x) { x.setAttribute("aria-selected", x === tab ? "true" : "false"); });
+    $$(".panel").forEach(function (p) { p.classList.toggle("on", p.getAttribute("data-p") === t); p.classList.add("in"); });
+  });
+});
+
+/* ---------- demo 1: typing ---------- */
+(function () {
+  var input = $("#typeInput"), form = $("#typeForm"), meBody = $("#meBody"), frBody = $("#friendBody");
+  var status = $("#friendStatus"), mirror = $("#mirror");
+  var rhythm = null, lastKey = 0, speed = 3, hideTimer = null;
+  addDay(meBody, "Aaj"); addDay(frBody, "Aaj");
+  function hideTyping() {
+    if (rhythm) { rhythm.el.remove(); rhythm = null; }
+    status.textContent = "online";
+  }
+  input.addEventListener("input", function () {
+    var now = performance.now(), len = input.value.length;
+    mirror.textContent = len ? input.value : "Message likho...";
+    var gap = lastKey ? Math.min(Math.max(now - lastKey, 120), 1500) : 600;
+    lastKey = now; speed = speed * 0.6 + (1000 / gap) * 0.4;
+    clearTimeout(hideTimer);
+    if (!len) { hideTyping(); return; }
+    if (!rhythm) { rhythm = makeRhythm(); frBody.appendChild(rhythm.el); }
+    status.textContent = "typing...";
+    rhythm.set(len, speed); frBody.scrollTop = frBody.scrollHeight;
+    hideTimer = setTimeout(hideTyping, 2200);
+  });
+  form.addEventListener("submit", function (e) {
+    e.preventDefault();
+    var text = input.value.trim(); if (!text) return;
+    clearTimeout(hideTimer); hideTyping();
+    addBubble(meBody, "me", text); addBubble(frBody, "them", text);
+    input.value = ""; mirror.textContent = "Message likho..."; lastKey = 0;
+  });
+})();
+
+/* ---------- demo 2: message request ---------- */
+(function () {
+  var phone = $("#reqPhone");
+  function render(stage) {
+    phone.innerHTML = "";
+    var top = document.createElement("div"); top.className = "p-top";
+    var body = document.createElement("div"); body.className = "p-body";
+    var foot = document.createElement("div");
+    if (stage === "list") {
+      top.innerHTML = '<div><b>AnuChat</b><small>Chats</small></div>';
+      body.style.padding = "0"; body.style.gap = "0";
+      var row = document.createElement("div"); row.className = "p-row"; row.style.background = "var(--p-line)";
+      row.innerHTML = '<b style="flex:1">Message requests</b><span class="dot">1</span>';
+      row.addEventListener("click", function () { render("request"); });
+      body.appendChild(row);
+      var old = document.createElement("div"); old.className = "p-row";
+      old.innerHTML = '<div class="p-ava">R</div><div><b>@rohan_k</b><small>Kal milte hain</small></div>';
+      body.appendChild(old);
+      var h = document.createElement("div"); h.className = "hint"; h.textContent = "Upar \"Message requests\" par dabao"; body.appendChild(h);
+    } else if (stage === "request") {
+      top.innerHTML = '<div><b>Message requests</b><small>1 request</small></div>';
+      var card = document.createElement("div"); card.className = "p-req";
+      card.innerHTML = '<div class="p-ava">N</div><b>Neha Sharma</b><div style="color:var(--p-muted);font-size:13px">@neha_s</div><div style="font-size:13px;margin-top:6px">Aapko message karna chahta hai</div><div class="row"></div>';
+      var yes = document.createElement("button"); yes.className = "btn ok small"; yes.type = "button"; yes.textContent = "Accept";
+      var no = document.createElement("button"); no.className = "btn no small"; no.type = "button"; no.textContent = "Decline";
+      yes.addEventListener("click", function () { render("accepted"); });
+      no.addEventListener("click", function () { render("declined"); });
+      card.querySelector(".row").appendChild(yes); card.querySelector(".row").appendChild(no);
+      body.appendChild(card);
+    } else if (stage === "accepted") {
+      top.innerHTML = '<div class="p-ava">N</div><div><b>@neha_s</b><small>online</small></div>';
+      var n1 = document.createElement("div"); n1.className = "p-note"; n1.textContent = "Request accept ho gayi. Ab @neha_s aapko message bhej sakti hai.";
+      body.appendChild(n1);
+      setTimeout(function () { addBubble(body, "them", "Hi! 👋 Kaise ho?"); }, 700);
+      foot.className = "p-input"; foot.innerHTML = "<span>Message likho...</span><i>➤</i>";
+    } else {
+      top.innerHTML = '<div><b>AnuChat</b><small>Chats</small></div>';
+      var n2 = document.createElement("div"); n2.className = "p-note"; n2.textContent = "Request hata di. Wo aapko message nahi bhej payega.";
+      body.appendChild(n2);
+    }
+    phone.appendChild(top); phone.appendChild(body); if (foot.className) phone.appendChild(foot);
+  }
+  $("#reqReset").addEventListener("click", function () { render("list"); });
+  render("list");
+})();
+
+/* ---------- demo 3: delete a message ---------- */
+(function () {
+  var phone = $("#delPhone"), body = $("#delBody"), menu = null;
+  function closeMenu() { if (menu) { menu.remove(); menu = null; } }
+  function reset() {
+    closeMenu(); body.innerHTML = ""; addDay(body, "Aaj");
+    addBubble(body, "them", "Kya haal hai?");
+    var m = addBubble(body, "me", "Ye galat chat me chala gaya 😅");
+    m.style.cursor = "pointer"; m.setAttribute("tabindex", "0"); m.setAttribute("role", "button");
+    function open(ev) {
+      ev.stopPropagation(); closeMenu();
+      menu = document.createElement("div"); menu.className = "menu";
+      var rect = m.getBoundingClientRect(), prect = phone.getBoundingClientRect();
+      menu.style.top = (rect.bottom - prect.top + 4) + "px";
+      [["Mere liye delete karo", "me"], ["Sabke liye delete karo", "all"], ["Cancel", "x"]].forEach(function (o) {
+        var b = document.createElement("button"); b.type = "button"; b.textContent = o[0];
+        b.addEventListener("click", function (e) {
+          e.stopPropagation(); closeMenu();
+          if (o[1] === "all") { m.textContent = "Ye message delete kiya gaya"; m.className = "b me gone"; }
+          if (o[1] === "me") { m.remove(); var n = document.createElement("div"); n.className = "p-note"; n.textContent = "Sirf aapko nahi dikhega. Dost ko ab bhi dikhega."; body.appendChild(n); }
+        });
+        menu.appendChild(b);
+      });
+      phone.appendChild(menu);
+    }
+    m.addEventListener("click", open);
+    m.addEventListener("keydown", function (e) { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); open(e); } });
+  }
+  document.addEventListener("click", closeMenu);
+  $("#delReset").addEventListener("click", reset);
+  reset();
+})();
+
+/* ---------- demo 4: dark mode ---------- */
+(function () {
+  var sw = $("#darkSwitch"), ph = $("#darkPhone");
+  sw.addEventListener("change", function () {
+    ph.classList.toggle("force-dark", sw.checked); ph.classList.toggle("force-light", !sw.checked);
+  });
+  $("#siteDark").addEventListener("click", function () {
+    var next = root.getAttribute("data-theme") === "dark" ? "light" : "dark";
+    applyTheme(next); store("theme", next);
+  });
+})();
+
+/* ---------- getting started checklist ---------- */
+(function () {
+  var boxes = $$("#steps input"), bar = $("#prog"), cel = $("#celebrate");
+  var saved = (store("steps") || "").split(",");
+  boxes.forEach(function (b, i) { b.checked = saved.indexOf(String(i)) !== -1; });
+  function update() {
+    var done = [];
+    boxes.forEach(function (b, i) { b.closest(".step").classList.toggle("done", b.checked); if (b.checked) done.push(i); });
+    bar.style.width = (done.length / boxes.length * 100) + "%";
+    cel.classList.toggle("on", done.length === boxes.length);
+    store("steps", done.join(","));
+  }
+  boxes.forEach(function (b) { b.addEventListener("change", update); });
+  update();
+})();
+
+/* ---------- FAQ search ---------- */
+(function () {
+  var items = $$("#faqList details"), input = $("#faqSearch"), empty = $("#faqEmpty");
+  input.addEventListener("input", function () {
+    var q = input.value.trim().toLowerCase(), shown = 0;
+    items.forEach(function (d) {
+      var hit = !q || d.textContent.toLowerCase().indexOf(q) !== -1;
+      d.style.display = hit ? "" : "none"; if (hit) shown++;
+      if (q && hit) d.open = true; else if (!q) d.open = false;
+    });
+    empty.style.display = shown ? "none" : "block";
+  });
+})();
+</script>
+</body>
+</html>
